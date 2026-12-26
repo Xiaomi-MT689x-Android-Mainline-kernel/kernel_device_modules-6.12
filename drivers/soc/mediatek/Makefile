@@ -22,6 +22,7 @@ endif
 obj-$(CONFIG_DEVICE_MODULES_MTK_MMSYS_MMSYS) += mtk-mmsys.o
 obj-$(CONFIG_DEVICE_MODULES_MTK_DEVAPC) += devapc/
 # obj-$(CONFIG_MTK_DEVMPU) += devmpu/
+obj-$(CONFIG_XIAOMI_HWID) += socinfo.o
 obj-$(CONFIG_MTK_MMDVFS) += mmdvfs/
 obj-$(CONFIG_DEVICE_MODULES_MTK_MMSYS_MUTEX) += mtk-mutex.o
 

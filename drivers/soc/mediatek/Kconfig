@@ -142,3 +142,10 @@ config MTK_SOCINFO
 	  variant to user space.
 
 endmenu
+
+config XIAOMI_HWID
+	tristate "Xiaomi HWID interface"
+	default y
+	help
+	  Say yes to add support for Xiaomi HWID function interfaces
+	  (hwversion/hwc parsed from the kernel command line).
