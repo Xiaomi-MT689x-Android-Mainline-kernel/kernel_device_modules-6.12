@@ -430,7 +430,7 @@ void ufs_mtk_dynamic_clock_scaling(struct ufs_hba *hba, int mode);
  *
  * Returns SCSI W-LUN id
  */
-static inline u16 ufshcd_upiu_wlun_to_scsi_wlun(u8 upiu_wlun_id)
+static inline u16 ufshcd_mtk_upiu_wlun_to_scsi_wlun(u8 upiu_wlun_id)
 {
 	return (upiu_wlun_id & ~UFS_UPIU_WLUN_ID) | SCSI_W_LUN_BASE;
 }

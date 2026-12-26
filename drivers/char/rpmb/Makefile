@@ -3,7 +3,9 @@ ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/char/rpmb/drrpmb_gp/public
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/tee/gud/$(CONFIG_TRUSTONIC_TEE_VERSION)/MobiCoreDriver/public/
 endif
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs
+ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/core
 ccflags-y += -I$(srctree)/drivers/ufs
+ccflags-y += -I$(srctree)/drivers/ufs/core
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/vendor
 
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/mmc/host
@@ -14,3 +16,6 @@ ccflags-y += -I$(srctree)/drivers/mmc/core
 obj-$(CONFIG_RPMB_SIM) += rpmb_sim.o
 
 ccflags-y += -D__CHECK_ENDIAN
+
+obj-m += core.o
+obj-m += rpmb-mtk.o ufs-mediatek-rpmb.o
