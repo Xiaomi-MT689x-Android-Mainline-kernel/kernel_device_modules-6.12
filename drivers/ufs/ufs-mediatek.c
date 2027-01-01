@@ -55,9 +55,16 @@
 #include <mtk_battery_oc_throttling.h>
 #endif
 
-//#ifdef CONFIG_OPLUS_UFS_DRIVER
+#if IS_ENABLED(CONFIG_OPLUS_UFS_DRIVER)
 #include <soc/oplus/ufs-oplus-dbg.h>
-//#endif
+#else
+static inline void ufs_init_oplus_dbg(void *hba) {}
+static inline void ufs_iostack_init(void *w) {}
+static inline void ufs_sleep_time_get(void *hba) {}
+static inline void ufs_active_time_get(void *hba) {}
+static inline void recordSignalerr(void *hba, int val, int evt) {}
+static inline void ufs_oplus_init_sdev(void *sdev) {}
+#endif
 
 #define UFS_WAKE_LOCK_TIMEOUT_MS	5000
 
@@ -1645,11 +1652,8 @@ static int ufs_mtk_init(struct ufs_hba *hba)
 	np_fuzz_tfa = of_find_node_by_name(NULL, "atf-logger");
 	if (!np_fuzz_tfa ||
 	    !of_property_read_bool(np_fuzz_tfa, "mediatek,afl-fuzzer-enabled")) {
-		/* Enable runtime autosuspend */
-		hba->caps |= UFSHCD_CAP_RPM_AUTOSUSPEND;
-
-		/* Enable clock-gating */
-		hba->caps |= UFSHCD_CAP_CLK_GATING;
+		/* Keep UFS clocks/RPM always-on: avoids MMIO external abort in ufshcd_gate_work */
+		/* UFSHCD_CAP_RPM_AUTOSUSPEND and UFSHCD_CAP_CLK_GATING disabled */
 	}
 
 	/* Enable inline encryption */
@@ -1732,10 +1736,10 @@ static int ufs_mtk_init(struct ufs_hba *hba)
 
 	ufs_mtk_dbg_register(hba);
 
-//#ifdef CONFIG_OPLUS_UFS_DRIVER
+if (IS_ENABLED(CONFIG_OPLUS_UFS_DRIVER)) {
 	ufs_init_oplus_dbg(hba);
         ufs_iostack_init(&host->iostack_work);
-//#endif
+}
 
 	if (host->host_id == 0)
 		ufs_mtk_rpmb_init(hba);
@@ -2489,9 +2493,9 @@ static int ufs_mtk_suspend(struct ufs_hba *hba, enum ufs_pm_op pm_op,
 	struct arm_smccc_res res;
 	struct ufs_mtk_host *host = ufshcd_get_variant(hba);
 
-//#ifdef CONFIG_OPLUS_UFS_DRIVER
+if (IS_ENABLED(CONFIG_OPLUS_UFS_DRIVER)) {
 	ufs_sleep_time_get(hba);
-//#endif
+}
 	if (status == PRE_CHANGE) {
 		if (!ufshcd_is_auto_hibern8_supported(hba))
 			return 0;
@@ -2552,9 +2556,9 @@ static int ufs_mtk_resume(struct ufs_hba *hba, enum ufs_pm_op pm_op)
 	struct arm_smccc_res res;
 	struct ufs_mtk_host *host = ufshcd_get_variant(hba);
 
-//#ifdef CONFIG_OPLUS_UFS_DRIVER
+if (IS_ENABLED(CONFIG_OPLUS_UFS_DRIVER)) {
 	ufs_active_time_get(hba);
-//#endif
+}
 	if (hba->ufshcd_state != UFSHCD_STATE_OPERATIONAL)
 		ufs_mtk_dev_vreg_set_lpm(hba, false);
 
@@ -2782,9 +2786,9 @@ static void ufs_mtk_event_notify(struct ufs_hba *hba,
 	if (evt <= UFS_EVT_DME_ERR)
 		ufs_mtk_dbg_l2_dump(hba);
 
-//#ifdef CONFIG_OPLUS_UFS_DRIVER
+if (IS_ENABLED(CONFIG_OPLUS_UFS_DRIVER)) {
 	recordSignalerr(hba, val, evt);
-//#endif
+}
 	trace_ufs_mtk_event(evt, val);
 
 	/* error check for mbrain */
