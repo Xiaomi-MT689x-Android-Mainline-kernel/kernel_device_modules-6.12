@@ -68,15 +68,19 @@ static int __init dt_get_boot_common(void)
 		}
 	}
 
+	/* Default to UFS on this board: the bootloader may omit atag,boot,
+	 * and the TEE supplicant needs /sys/class/BOOT/BOOT/boot/boot_type=2
+	 * to select /dev/rpmb0 instead of the eMMC RPMB node.
+	 */
+	g_boot_type = BOOTDEV_UFS;
+
 	tags = (struct tag_bootmode *)of_get_property(node,
 		"atag,boot", NULL);
 
 	if (tags) {
 		g_boot_mode = tags->bootmode;
-		g_boot_type = tags->boottype;
-		/* Add default value if no lk pass storage type */
-		if ((g_boot_type > 2) || (g_boot_type < 0))
-			g_boot_type = BOOTDEV_SDMMC;
+		if ((tags->boottype >= 0) && (tags->boottype <= 2))
+			g_boot_type = tags->boottype;
 		atomic_set(&g_boot_status, 1);
 	} else {
 		pr_warn("'atag,boot' is not found\n");
