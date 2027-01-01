@@ -3178,7 +3178,8 @@ static int aw8697_haptics_upload_effect(struct input_dev *dev,
 		play->vmax_mv = effect->u.periodic.magnitude; /*vmax level*/
 
 		if (aw8697->effect_id < 0 ||
-			aw8697->effect_id > aw8697->info.effect_max) {
+			aw8697->effect_id > aw8697->info.effect_max ||
+			aw8697->effect_id >= ARRAY_SIZE(aw8697->info.rtp_time)) {
 			mutex_unlock(&aw8697->lock);
 			return 0;
 		}
