@@ -40,10 +40,10 @@ struct lbat_user {
 
 /* extern function */
 extern int lbat_service_init(struct platform_device *pdev);
-extern int lbat_user_register_ext(struct lbat_user *user, const char *name,
+extern struct lbat_user *lbat_user_register_ext(const char *name,
 	unsigned int *thd_volt_arr, unsigned int thd_volt_size,
 	void (*callback)(unsigned int thd_volt));
-extern int lbat_user_register(struct lbat_user *user, const char *name,
+extern struct lbat_user *lbat_user_register(const char *name,
 	unsigned int hv_thd_volt, unsigned int lv1_thd_volt,
 	unsigned int lv2_thd_volt, void (*callback)(unsigned int thd_volt));
 extern int lbat_user_set_debounce(struct lbat_user *user,
