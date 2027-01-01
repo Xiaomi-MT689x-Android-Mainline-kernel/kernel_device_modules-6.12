@@ -537,3 +537,9 @@ config MTK_AUTO_SUPPORT
          When the modules/codes only for auto project.
          Say m here if is auto project.
          If unsure, say N.
+
+config MEDIATEK_COMMON_LEGACY
+	tristate "MediaTek common legacy boot support"
+	help
+	  Publish the boot type from the bootloader to userspace so the
+	  TEE supplicant can locate the RPMB device.
