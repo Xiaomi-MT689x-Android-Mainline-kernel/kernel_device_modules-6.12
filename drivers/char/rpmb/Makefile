@@ -18,4 +18,4 @@ obj-$(CONFIG_RPMB_SIM) += rpmb_sim.o
 ccflags-y += -D__CHECK_ENDIAN
 
 obj-m += core.o
-obj-m += rpmb-mtk.o ufs-mediatek-rpmb.o
+obj-m += rpmb-mtk.o
