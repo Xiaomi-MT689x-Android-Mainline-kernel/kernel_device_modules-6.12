@@ -25,7 +25,7 @@ ccflags-y += -I$(srctree)/fs/fuse/
 
 obj-$(CONFIG_MTK_BLOCK_IO_TRACER)	+= blocktag.o
 blocktag-y				+= blocktag-mictx.o blocktag-core.o blocktag-earaio.o
-blocktag-$(CONFIG_DEVICE_MODULES_SCSI_UFS_MEDIATEK)	+= blocktag-ufs.o
+blocktag-$(CONFIG_SCSI_UFS_MEDIATEK)	+= blocktag-ufs.o
 blocktag-$(CONFIG_DEVICE_MODULES_MMC_MTK_PRO)	+= blocktag-mmc.o
 blocktag-$(CONFIG_MTK_FUSE_TRACER)+= blocktag-fuse-trace.o
 blocktag-$(CONFIG_MTK_BLOCK_IO_PM_DEBUG)+= blocktag-pm-trace.o
