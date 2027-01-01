@@ -196,6 +196,33 @@ static struct kobj_type boot_ktype = {
 	.sysfs_ops = &boot_sysfs_ops,
 };
 
+/* kobj_attribute wrappers for the boot sysfs group */
+static ssize_t boot_mode_show(struct kobject *kobj,
+			      struct kobj_attribute *a, char *buf)
+{
+	return boot_show(kobj, &a->attr, buf);
+}
+
+static ssize_t boot_mode_store(struct kobject *kobj,
+			       struct kobj_attribute *a, const char *buf, size_t count)
+{
+	return boot_store(kobj, &a->attr, buf, count);
+}
+
+/* boot mode and type attributes exposed under /sys/class/BOOT/BOOT/boot */
+static struct kobj_attribute boot_mode_attr =
+	__ATTR(boot_mode, 0444, boot_mode_show, boot_mode_store);
+static struct kobj_attribute boot_type_attr =
+	__ATTR(boot_type, 0444, boot_mode_show, boot_mode_store);
+static struct attribute *boot_attrs[] = {
+	&boot_mode_attr.attr,
+	&boot_type_attr.attr,
+	NULL,
+};
+static struct attribute_group boot_attr_group = {
+	.attrs = boot_attrs,
+};
+
 /* boot device node */
 static dev_t boot_dev_num;
 static struct cdev boot_cdev;
@@ -278,6 +305,11 @@ static int __init create_sysfs(void)
 			&(boot_device->kobj), BOOT_SYSFS);
 	if (ret < 0) {
 		pr_warn("fail to add kobject\n");
+		return ret;
+	}
+	ret = sysfs_create_group(&boot_kobj, &boot_attr_group);
+	if (ret < 0) {
+		pr_warn("fail to create boot sysfs group\n");
 		return ret;
 	}
 
