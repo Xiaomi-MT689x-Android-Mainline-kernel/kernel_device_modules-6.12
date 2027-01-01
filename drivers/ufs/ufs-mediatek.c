@@ -1741,8 +1741,10 @@ if (IS_ENABLED(CONFIG_OPLUS_UFS_DRIVER)) {
         ufs_iostack_init(&host->iostack_work);
 }
 
-	if (host->host_id == 0)
-		ufs_mtk_rpmb_init(hba);
+	/* Always publish the RPMB device on the boot UFS host: the TEE
+	 * supplicant reaches RPMB through the modular rpmb-mtk driver.
+	 */
+	ufs_mtk_rpmb_init(hba);
 
 	ufs_mb_init(hba);
 

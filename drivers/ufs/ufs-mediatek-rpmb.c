@@ -325,10 +325,11 @@ static void ufs_mtk_rpmb_add(void *data, async_cookie_t cookie)
 
 	sema_init(&host->rpmb_sem, 0);
 
-	err = wait_for_completion_timeout(&host->luns_added, 10 * HZ);
+	err = wait_for_completion_timeout(&host->luns_added, 30 * HZ);
 	if (err == 0) {
-		dev_info(hba->dev, "%s: LUNs not ready before timeout. RPMB init failed", __func__);
-		goto out;
+		dev_info(hba->dev, "%s: LUNs not ready before timeout, retrying on LUN count", __func__);
+		if (hba->luns_avail > 1)
+			goto out;
 	}
 
 	/* add sdev_rpmb */
