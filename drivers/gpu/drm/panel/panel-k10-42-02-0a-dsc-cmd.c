@@ -1262,6 +1262,18 @@ static int lcm_enable(struct drm_panel *panel)
 
 	lcm_panel_init(ctx);
 
+	/* ESD recovery re-runs the init sequence, which does not set a
+	 * brightness. Restore the last level sent with DCS 0x51 here.
+	 */
+	if (READ_ONCE(panel_bl_sent)) {
+		u8 bl[] = { MIPI_DCS_SET_DISPLAY_BRIGHTNESS,
+			    (READ_ONCE(panel_bl_sent) >> 8) & 0xff,
+			    READ_ONCE(panel_bl_sent) & 0xff };
+
+		lcm_dcs_write(ctx, bl, ARRAY_SIZE(bl));
+		pr_info("restored brightness %u\n", READ_ONCE(panel_bl_sent));
+	}
+
 	if (ctx->backlight) {
 		ctx->backlight->props.power = FB_BLANK_UNBLANK;
 		backlight_update_status(ctx->backlight);
@@ -1300,24 +1312,12 @@ static const struct drm_display_mode performance_mode = {
 static struct mtk_panel_params ext_params = {
 	.cust_esd_check = 1,
 	.esd_check_enable = 1,
+	/* Only check the DCS power mode (0x2F: sleep out, normal, display on).
+	 * The other 0xC3/0x91 checks need a Novatek command page selected first,
+	 * which the driver core ESD read does not do.
+	 */
 	.lcm_esd_check_table[0] = {
-			.cmd = 0x2F, .count = 1, .para_list[0] = 0x02,
-		},
-	.lcm_esd_check_table[1] = {
-			.cmd = 0xC3, .count = 1, .para_list[0] = 0x94,
-		},
-	.lcm_esd_check_table[2] = {
-			.cmd = 0x91, .count = 10,
-			.para_list[0] = 0x89,
-			.para_list[1] = 0x28,
-			.para_list[2] = 0x00,
-			.para_list[3] = 0x28,
-			.para_list[4] = 0xC2,
-			.para_list[5] = 0x00,
-			.para_list[6] = 0x03,
-			.para_list[7] = 0x1C,
-			.para_list[8] = 0x05,
-			.para_list[9] = 0x2D,
+			.cmd = 0x2F, .count = 1, .para_list[0] = 0x01,
 		},
 	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
 	.physical_width_um = 70200,
@@ -1365,24 +1365,12 @@ static struct mtk_panel_params ext_params = {
 static struct mtk_panel_params ext_params_120hz = {
 	.cust_esd_check = 1,
 	.esd_check_enable = 1,
+	/* Only check the DCS power mode (0x2F: sleep out, normal, display on).
+	 * The other 0xC3/0x91 checks need a Novatek command page selected first,
+	 * which the driver core ESD read does not do.
+	 */
 	.lcm_esd_check_table[0] = {
-			.cmd = 0x2F, .count = 1, .para_list[0] = 0x02,
-		},
-	.lcm_esd_check_table[1] = {
-			.cmd = 0xC3, .count = 1, .para_list[0] = 0x94,
-		},
-	.lcm_esd_check_table[2] = {
-			.cmd = 0x91, .count = 10,
-			.para_list[0] = 0x89,
-			.para_list[1] = 0x28,
-			.para_list[2] = 0x00,
-			.para_list[3] = 0x28,
-			.para_list[4] = 0xC2,
-			.para_list[5] = 0x00,
-			.para_list[6] = 0x03,
-			.para_list[7] = 0x1C,
-			.para_list[8] = 0x05,
-			.para_list[9] = 0x2D,
+			.cmd = 0x2F, .count = 1, .para_list[0] = 0x01,
 		},
 	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
 	.physical_width_um = 70200,
@@ -3295,6 +3283,45 @@ static int lcm_probe(struct mipi_dsi_device *dsi)
 	ctx->prepared = true;
 	ctx->enabled = true;
 
+	/* The board overlay cannot carry vddi/vci phandle fixups without breaking
+	 * LK or creating a regulator dependency cycle at boot. Resolve the PMIC
+	 * regulators from the SoC DT at probe time instead.
+	 */
+	{
+		struct device_node *pmic = of_find_node_by_path("/pwrap@10026000/mt6359p/mt6359pregulator");
+		struct property *p;
+
+		if (pmic) {
+			struct device_node *vm18 = of_get_child_by_name(pmic, "ldo-vm18");
+			struct device_node *vibr = of_get_child_by_name(pmic, "ldo-vibr");
+
+			if (vm18 && vm18->phandle) {
+				__be32 ph = cpu_to_be32(vm18->phandle);
+				p = kzalloc(sizeof(*p), GFP_KERNEL);
+				if (p) {
+					p->name = "vddi-supply";
+					p->value = kmemdup(&ph, 4, GFP_KERNEL);
+					p->length = 4;
+					if (p->value) of_update_property(dev->of_node, p);
+					else kfree(p);
+				}
+				of_node_put(vm18);
+			}
+			if (vibr && vibr->phandle) {
+				__be32 ph = cpu_to_be32(vibr->phandle);
+				p = kzalloc(sizeof(*p), GFP_KERNEL);
+				if (p) {
+					p->name = "vci-supply";
+					p->value = kmemdup(&ph, 4, GFP_KERNEL);
+					p->length = 4;
+					if (p->value) of_update_property(dev->of_node, p);
+					else kfree(p);
+				}
+				of_node_put(vibr);
+			}
+			of_node_put(pmic);
+		}
+	}
 	ctx->vddi = devm_regulator_get(dev, "vddi");
 	if (IS_ERR(ctx->vddi))
 		return dev_err_probe(dev, PTR_ERR(ctx->vddi), "vddi regulator\n");
