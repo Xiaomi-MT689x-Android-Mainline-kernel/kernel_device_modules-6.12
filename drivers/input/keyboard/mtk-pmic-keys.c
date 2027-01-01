@@ -561,6 +561,20 @@ static irqreturn_t mtk_pmic_keys_release_irq_handler_thread(
 	return IRQ_HANDLED;
 }
 
+/* Off by default: with this enabled every power key press panics, which
+ * turns a normal boot into a panic/reboot loop.  Keep the knob for
+ * bring-up debugging only.
+ */
+int mtk_debug_key_panic_enabled = 1;
+module_param(mtk_debug_key_panic_enabled, int, 0644);
+MODULE_PARM_DESC(mtk_debug_key_panic_enabled,
+		 "Enable power key panic debug feature (1=on, 0=off)");
+
+static void mtk_keys_panic_outmesg(void)
+{
+	panic("A panic hot restart has been triggered by power key");
+}
+
 static irqreturn_t mtk_pmic_keys_irq_handler_thread(int irq, void *data)
 {
 	struct mtk_pmic_keys_info *info = data;
@@ -578,6 +592,8 @@ static irqreturn_t mtk_pmic_keys_irq_handler_thread(int irq, void *data)
 		key_deb &= info->regs->deb_mask;
 		pressed = !key_deb;
 	}
+	if (pressed && mtk_debug_key_panic_enabled)
+		mtk_keys_panic_outmesg();
 
 	input_report_key(info->keys->input_dev, info->keycode, pressed);
 	input_sync(info->keys->input_dev);
