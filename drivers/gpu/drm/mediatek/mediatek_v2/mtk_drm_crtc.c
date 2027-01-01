@@ -23328,17 +23328,21 @@ static void mtk_drm_crtc_attach_property(struct drm_crtc *crtc)
 
 	mtk_drm_set_crtc_caps(crtc);
 
+	pr_info("[HWCDBG] crtc index=%d pipe=%d id=%d prop_count=%d\n",
+		index, drm_crtc_index(crtc), crtc->base.id, CRTC_PROP_MAX);
+
 	for (i = 0; i < CRTC_PROP_MAX; i++) {
 		prop = private->crtc_property[index][i];
 		crtc_prop = &(mtk_crtc_property[i]);
-		DDPINFO("%s:%d prop:%p\n", __func__, __LINE__, prop);
 		if (!prop) {
 			prop = mtk_crtc_prop[i];
-		      private
-			->crtc_property[index][i] = prop;
+			private->crtc_property[index][i] = prop;
 			drm_object_attach_property(&crtc->base, prop,
 						   crtc_prop->val);
 		}
+		pr_info("[HWCDBG] crtc[%d] prop[%d]=%s id=%d val=%llu\n",
+			index, i, crtc_prop->name, prop ? prop->base.id : -1,
+			(unsigned long long)crtc_prop->val);
 	}
 }
 

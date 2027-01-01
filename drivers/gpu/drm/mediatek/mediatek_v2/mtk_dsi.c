@@ -7863,7 +7863,9 @@ static int mtk_dsi_create_connector(struct drm_device *drm, struct mtk_dsi *dsi)
 
 	dsi->conn.dpms = DRM_MODE_DPMS_OFF;
 	drm_connector_attach_encoder(&dsi->conn, &dsi->encoder);
-
+	pr_info("[HWCDBG] DSI connector id=%d type=%d encoder id=%d possible_crtcs=0x%x\n",
+		dsi->conn.base.id, dsi->conn.connector_type,
+		dsi->encoder.base.id, dsi->encoder.possible_crtcs);
 
 	return 0;
 }
@@ -7899,6 +7901,8 @@ static int mtk_dsi_create_conn_enc(struct drm_device *drm, struct mtk_dsi *dsi)
 
 	DDPMSG("%s %s possible_crtcs=%d\n",
 		__func__, mtk_dump_comp_str_id(comp->id), dsi->encoder.possible_crtcs);
+	pr_info("[HWCDBG] DSI encoder id=%d possible_crtcs=0x%x\n",
+		dsi->encoder.base.id, dsi->encoder.possible_crtcs);
 
 	/* If there's a bridge, attach to it and let it create the connector */
 	ret = mtk_drm_attach_bridge(dsi->bridge, &dsi->encoder);
