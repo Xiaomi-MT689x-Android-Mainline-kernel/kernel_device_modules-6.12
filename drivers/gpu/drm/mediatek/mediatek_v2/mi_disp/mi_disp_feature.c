@@ -499,6 +499,8 @@ static ssize_t dc_status_show(struct device *device,
 {
 	struct disp_feature *dev = to_disp_feature(device);
 	struct mtk_dsi *display = dev->d_display[DSI_PRIMARY].display;
+	if (!display)
+		return snprintf(buf, PAGE_SIZE, "0\n");
 	return snprintf(buf, PAGE_SIZE, "%d\n", display->dc_status);
 }
 static DEVICE_ATTR_RW(disp_param);
