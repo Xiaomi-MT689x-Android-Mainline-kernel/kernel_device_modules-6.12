@@ -252,7 +252,12 @@ this file is only for attribution of ares
 	temp_t1_threshold = <(-10)>;
 };
 
+&mt_charger {
+	battery-67w;
+};
+
 &charger {
+	battery_67w;
 	algorithm_name = "SwitchCharging2";
 
 	battery_cv = <4460000>;
@@ -395,6 +400,7 @@ this file is only for attribution of ares
 };
 
 &bat_gm30 {
+	battery-67w;
 	DISABLE_MTKBATTERY = <(1)>;
 	use-ti-gauge;
 };
@@ -517,6 +523,7 @@ this file is only for attribution of ares
 		compatible = "ti,bq27z561_i2c0";
 		reg = <0x55>;
 		bq,ignore-digest-debug;
+		bq,battery-67w;
 		bq,charge-full-design = <5065000>;
 		bq,recharge-voltage   = <4380>;
 		bq,shutdown-delay-enable;
@@ -567,6 +574,7 @@ this file is only for attribution of ares
 		compatible = "ti,bq27z561_i2c9";
 		reg = <0x55>;
 		bq,ignore-digest-debug;
+		bq,battery-67w;
 		bq,charge-full-design = <5065000>;
 		bq,recharge-voltage   = <4380>;
 		bq,shutdown-delay-enable;
@@ -705,6 +713,7 @@ this file is only for attribution of ares
 };
 
 &usbpd_pm {
+	battery-67w;
 	compatible = "xiaomi,usbpd-pm";
 	status = "okay";
 	mi,pd-bat-volt-max = <4480>;
