@@ -1313,7 +1313,7 @@ static int lcm_enable(struct drm_panel *panel)
 }
 
 static const struct drm_display_mode default_mode = {
-	.clock = 163530,
+	.clock = 167670,
 	.hdisplay = 1080,
 	.hsync_start = 1080 + 40,
 	.hsync_end = 1080 + 40 + 10,
@@ -1325,7 +1325,7 @@ static const struct drm_display_mode default_mode = {
 };
 
 static const struct drm_display_mode performance_mode = {
-	.clock = 327060,
+	.clock = 335340,
 	.hdisplay = 1080,
 	.hsync_start = 1080 + 40,
 	.hsync_end = 1080 + 40 + 10,
