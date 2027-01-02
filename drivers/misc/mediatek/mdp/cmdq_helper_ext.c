@@ -299,9 +299,23 @@ static void cmdq_core_destroy_thread_work_queue(void)
 	kfree(cmdq_ctx.taskThreadAutoReleaseWQ);
 }
 
+int cmdq_core_init_group_cb(void)
+{
+	if (cmdq_group_cb)
+		return 0;
+
+	cmdq_group_cb = kcalloc(cmdq_mdp_get_func()->getGroupMax(),
+		sizeof(*cmdq_group_cb), GFP_KERNEL);
+	if (!cmdq_group_cb)
+		return -ENOMEM;
+
+	return 0;
+}
+
 void cmdq_core_deinit_group_cb(void)
 {
-	memset(&cmdq_group_cb, 0x0, sizeof(cmdq_group_cb));
+	kfree(cmdq_group_cb);
+	cmdq_group_cb = NULL;
 	memset(&cmdq_debug_cb, 0x0, sizeof(cmdq_debug_cb));
 }
 
@@ -4758,9 +4772,6 @@ void cmdq_core_initialize(void)
 	cmdq_helper_mbox_register(cmdq_dev_get());
 
 	atomic_set(&cmdq_thread_usage, 0);
-
-	cmdq_group_cb = kcalloc(cmdq_mdp_get_func()->getGroupMax(),
-		sizeof(struct CmdqCBkStruct), GFP_KERNEL);
 
 	cmdq_wait_queue = kcalloc(max_thread_count, sizeof(*cmdq_wait_queue),
 		GFP_KERNEL);

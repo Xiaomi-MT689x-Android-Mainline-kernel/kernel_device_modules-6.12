@@ -1274,10 +1274,16 @@ static int __init cmdq_init(void)
 	cmdq_mdp_virtual_function_setting();
 	cmdq_mdp_platform_function_setting();
 
+	/* Camera modules can register callbacks before the device probes. */
+	status = cmdq_core_init_group_cb();
+	if (status)
+		return status;
+
 	status = platform_driver_register(&gCmdqDriver);
 	if (status != 0) {
 		CMDQ_ERR("Failed to register the CMDQ driver(%d)\n", status);
-		return -ENODEV;
+		cmdq_core_deinit_group_cb();
+		return status;
 	}
 
 	mdpsyscon_init();
@@ -1320,11 +1326,11 @@ static void __exit cmdq_exit(void)
 	cmdqCoreRegisterCB(cmdq_mdp_get_func()->getGroupMdp(),
 		NULL, NULL, NULL, NULL);
 
-	/* De-Initialize group callback */
-	cmdq_core_deinit_group_cb();
-
 	/* De-Initialize cmdq core */
 	cmdq_core_deinitialize();
+
+	/* Free callbacks after the core work queues have stopped. */
+	cmdq_core_deinit_group_cb();
 
 	/* De-Initialize cmdq dev related data */
 	cmdq_dev_deinit();

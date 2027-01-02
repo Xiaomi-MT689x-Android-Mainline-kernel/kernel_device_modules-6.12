@@ -793,6 +793,7 @@ u32 cmdq_event_get_table_size(void);
 bool cmdq_core_check_user_valid(void *src, u32 size);
 bool cmdq_core_check_pkt_valid(struct cmdq_pkt *pkt);
 
+int cmdq_core_init_group_cb(void);
 void cmdq_core_deinit_group_cb(void);
 
 u32 mdp_get_group_isp(void);
