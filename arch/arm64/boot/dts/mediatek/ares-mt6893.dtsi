@@ -5,11 +5,6 @@ this file is only for attribution of ares
 #include "cust_mt6893_camera.dtsi"
 #include <dt-bindings/memory/mt6893-larb-port.h>
 
-/* The SSPM QoS interface uses a single SRAM resource on ares. */
-&qos {
-	legacy-support-v1;
-};
-
 /*
  * The legacy camera HAL maps raw input and CCU buffers through ION.
  * Keep a mapping device for each of their separate IOMMU domains.
