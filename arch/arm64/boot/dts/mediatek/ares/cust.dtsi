@@ -500,11 +500,6 @@
 };
 
 &kd_camera_hw1 {
-	vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
-	vcamio_sub-supply = <&mt_pmic_vcamio_ldo_reg>;
-	vcamio_main2-supply = <&mt_pmic_vcamio_ldo_reg>;
-	vcamaf-supply = <&mt_pmic_vcamio_ldo_reg>;
-	vcamaf_main2-supply = <&mt_pmic_vcamio_ldo_reg>;
 	status = "okay";
 };
 

@@ -5,3 +5,13 @@
 &mt6359p_vm18_reg {
 	/delete-property/ regulator-always-on;
 };
+
+/*
+ * Keep the 6.12 PMIC phandles in the kernel base: LK's legacy tree does not
+ * export mt6359p_vcamio_reg for the separately applied board overlay.
+ */
+&kd_camera_hw1 {
+	cam0_vcamio-supply = <&mt6359p_vcamio_reg>;
+	cam1_vcamio-supply = <&mt6359p_vcamio_reg>;
+	cam3_vcamio-supply = <&mt6359p_vcamio_reg>;
+};

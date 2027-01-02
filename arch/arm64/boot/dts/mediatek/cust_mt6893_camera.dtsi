@@ -451,10 +451,28 @@
 	};
 };
 &kd_camera_hw1 {
-	cam0_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
-	cam1_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
+	/* ares uses WL2866D/PMIC regulators and the generic pin table. */
+	cam0_pin_mclk = "mclk";
+	cam0_pin_vcama = "regulator";
+	cam0_pin_vcamio = "regulator";
+	cam0_pin_vcamd = "regulator";
+	cam0_pin_rst = "gpio";
+	cam1_pin_mclk = "mclk";
+	cam1_pin_vcama = "regulator";
+	cam1_pin_vcamio = "regulator";
+	cam1_pin_vcamd = "regulator";
+	cam1_pin_rst = "gpio";
+	cam2_pin_mclk = "mclk";
+	cam2_pin_vcama = "regulator";
+	cam2_pin_vcamio = "regulator";
+	cam2_pin_rst = "gpio";
+	cam3_pin_mclk = "mclk";
+	cam3_pin_vcama = "regulator";
+	cam3_pin_vcamio = "regulator";
+	cam3_pin_vcamd = "regulator";
+	cam3_pin_rst = "gpio";
+
 	cam2_vcamio-supply = <&mt_pmic_vtp_ldo_reg>;
-	cam3_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
 
 	cam0_vcamd-supply = <&wl2866d1_dvdd1>;
 	cam0_vcama-supply = <&wl2866d1_avdd1>;
