@@ -18,6 +18,7 @@
 #include <linux/vmalloc.h>
 #include <linux/uaccess.h>
 
+#include <drm/drm_connector.h>
 #include <drm/drm_mipi_dsi.h>
 #include <drm/drm_modes.h>
 #include <drm/drm_panel.h>
@@ -1912,10 +1913,12 @@ static void mode_switch_60_to_120(struct drm_panel *panel,
 	/* add for display fps count */
 }
 
-static void mode_switch_120_to_60(struct drm_panel *panel,
+static int mode_switch_120_to_60(struct drm_panel *panel,
+	struct drm_connector *connector,
 	enum MTK_PANEL_MODE_SWITCH_STAGE stage)
 {
 	struct lcm *ctx = panel_to_lcm(panel);
+	int ret;
 
 	pr_info("%s %d\n", __func__, stage);
 	if (stage == BEFORE_DSI_POWERDOWN) {
@@ -1925,9 +1928,17 @@ static void mode_switch_120_to_60(struct drm_panel *panel,
 		//lcm_dcs_write_seq_static(ctx, 0x10);
 		//usleep_range(200 * 1000, 230 * 1000);
 	} else if (stage == AFTER_DSI_POWERON) {
+		if (!connector || !connector->state || !connector->state->crtc)
+			return -EINVAL;
+
 		/* Frequency Select 60HZ*/
 		lcm_dcs_write_seq_static(ctx, 0x2F, 0x01);
-		mtk_drm_crtc_fps_switch_mode_wait(NULL);
+		if (ctx->error < 0)
+			return ctx->error;
+
+		ret = mtk_drm_crtc_fps_switch_mode_wait(connector->state->crtc);
+		if (ret)
+			return ret;
 		lcm_dcs_write_seq_static(ctx, 0xF0, 0x55, 0xAA, 0x52, 0x08, 0x01);
 		lcm_dcs_write_seq_static(ctx, 0xC3, 0x8C, 0x01, 0x98, 0xD0, 0x20, 0x01, 0x00);
 		ctx->dynamic_fps = 60;
@@ -1939,6 +1950,7 @@ static void mode_switch_120_to_60(struct drm_panel *panel,
 		mi_disp_feature_sysfs_notify(MI_SYSFS_DYNAMIC_FPS);
 	}
 	/* add for display fps count */
+	return ctx->error;
 }
 
 static int mode_switch(struct drm_panel *panel, struct drm_connector *connector,
@@ -1957,7 +1969,7 @@ static int mode_switch(struct drm_panel *panel, struct drm_connector *connector,
 		if (cur_mode == 0 && dst_mode == 1) { /* 60 switch to 120 */
 			mode_switch_60_to_120(panel, stage);
 		} else if (cur_mode == 1 && dst_mode == 0) { /* 120 switch to 60 */
-			mode_switch_120_to_60(panel, stage);
+			ret = mode_switch_120_to_60(panel, connector, stage);
 		} else
 			ret = 1;
 	}
