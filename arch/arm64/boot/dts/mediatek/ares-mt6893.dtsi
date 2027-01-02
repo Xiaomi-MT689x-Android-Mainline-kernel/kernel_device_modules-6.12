@@ -872,3 +872,15 @@ this file is only for attribution of ares
 &mt6360_typec {
 	charger = <&mt_charger>;
 };
+
+/* Register the display backlight used by the Android lights HAL. */
+&{/soc/mtk_leds} {
+	compatible = "mediatek,disp-leds";
+
+	backlight {
+		max-brightness = <2047>;
+		max-hw-brightness = <2047>;
+		default-state = "on";
+		apollo-state = "disable";
+	};
+};
