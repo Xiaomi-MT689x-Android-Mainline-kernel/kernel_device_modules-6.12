@@ -48,3 +48,9 @@ dtb-$(CONFIG_ARCH_MEDIATEK) += mt8183-kukui-krane-sku176.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt8183-pumpkin.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt8192-evb.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt8516-pumpkin.dtb
+
+# Xiaomi MT6893 base and LK board overlays.
+dtb-$(CONFIG_ARCH_MEDIATEK) += mt6893.dtb
+dtb-$(CONFIG_ARCH_MEDIATEK) += ares.dtbo
+dtb-$(CONFIG_ARCH_MEDIATEK) += agate.dtbo
+DTC_FLAGS_mt6893 := -@
