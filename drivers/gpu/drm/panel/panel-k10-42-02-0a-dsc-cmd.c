@@ -1212,30 +1212,41 @@ static int lcm_prepare(struct drm_panel *panel)
 	if (ctx->prepared)
 		return 0;
 
+	ctx->error = 0;
+
 	/* OLED_VDDI_VM18_EN */
 	ret = regulator_enable(ctx->vddi);
-	if (ret < 0)
+	if (ret < 0) {
 		pr_err("enable regulator vddi fail, ret = %d\n", ret);
+		return ret;
+	}
 	usleep_range(20 * 1000, 20 * 1000 + 10);
 
 	/*OLED_DVDD_1P2_EN*/
 	/*enable regulator*/
 	ret = regulator_enable(disp_dvdd);
-	if (ret < 0)
+	if (ret < 0) {
 		pr_err("enable regulator disp_dvdd fail, ret = %d\n", ret);
+		goto disable_vddi;
+	}
 	usleep_range(5 * 1000, 5 * 1000 + 10);
 
 	/* Power on VCI_3P0 (VIBR) */
 	ret = regulator_enable(ctx->vci);
-	if (ret < 0)
+	if (ret < 0) {
 		pr_err("enable regulator vci fail, ret = %d\n", ret);
+		goto disable_dvdd;
+	}
 
+	/* Initialize before the DSI host restores the requested refresh rate. */
+	lcm_panel_init(ctx);
 	ret = ctx->error;
 	if (ret < 0)
-		lcm_unprepare(panel);
+		goto disable_vci;
 
 	ctx->prepared = true;
 	ctx->panel_initialized = 1;
+	ctx->dynamic_fps = 60;
 #ifdef PANEL_SUPPORT_READBACK
 	lcm_panel_get_data(ctx);
 #endif
@@ -1250,6 +1261,21 @@ static int lcm_prepare(struct drm_panel *panel)
 	/* add for display state count*/
 
 	pr_info("%s-\n", __func__);
+	return 0;
+
+disable_vci:
+	gpiod_set_value(ctx->reset_gpio, 0);
+	usleep_range(10, 20);
+	regulator_disable(ctx->vci);
+disable_dvdd:
+	regulator_disable(disp_dvdd);
+	usleep_range(10, 20);
+disable_vddi:
+	regulator_disable(ctx->vddi);
+	ctx->error = 0;
+	ctx->prepared = false;
+	ctx->enabled = false;
+	ctx->panel_initialized = 0;
 	return ret;
 }
 
@@ -1259,8 +1285,6 @@ static int lcm_enable(struct drm_panel *panel)
 
 	if (ctx->enabled)
 		return 0;
-
-	lcm_panel_init(ctx);
 
 	/* ESD recovery re-runs the init sequence, which does not set a
 	 * brightness. Restore the last level sent with DCS 0x51 here.
@@ -1273,6 +1297,9 @@ static int lcm_enable(struct drm_panel *panel)
 		lcm_dcs_write(ctx, bl, ARRAY_SIZE(bl));
 		pr_info("restored brightness %u\n", READ_ONCE(panel_bl_sent));
 	}
+
+	if (ctx->error < 0)
+		return ctx->error;
 
 	if (ctx->backlight) {
 		ctx->backlight->props.power = FB_BLANK_UNBLANK;
@@ -1312,7 +1339,7 @@ static const struct drm_display_mode performance_mode = {
 static struct mtk_panel_params ext_params = {
 	.cust_esd_check = 1,
 	.esd_check_enable = 1,
-	/* Only check the DCS power mode (0x2F: sleep out, normal, display on).
+	/* Check the refresh-rate selector (0x2F).
 	 * The other 0xC3/0x91 checks need a Novatek command page selected first,
 	 * which the driver core ESD read does not do.
 	 */
@@ -1365,12 +1392,12 @@ static struct mtk_panel_params ext_params = {
 static struct mtk_panel_params ext_params_120hz = {
 	.cust_esd_check = 1,
 	.esd_check_enable = 1,
-	/* Only check the DCS power mode (0x2F: sleep out, normal, display on).
+	/* Check the refresh-rate selector (0x2F).
 	 * The other 0xC3/0x91 checks need a Novatek command page selected first,
 	 * which the driver core ESD read does not do.
 	 */
 	.lcm_esd_check_table[0] = {
-			.cmd = 0x2F, .count = 1, .para_list[0] = 0x01,
+			.cmd = 0x2F, .count = 1, .para_list[0] = 0x02,
 		},
 	.lcm_color_mode = MTK_DRM_COLOR_MODE_DISPLAY_P3,
 	.physical_width_um = 70200,
