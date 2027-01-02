@@ -543,3 +543,9 @@ config MEDIATEK_COMMON_LEGACY
 	help
 	  Publish the boot type from the bootloader to userspace so the
 	  TEE supplicant can locate the RPMB device.
+
+config MI_GAMEKEY
+	tristate "xiaomi physical game key"
+	help
+	  xiaomi physical game key, can detect press on the key and key whether pop.
+
