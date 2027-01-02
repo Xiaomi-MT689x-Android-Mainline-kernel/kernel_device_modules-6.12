@@ -43,7 +43,7 @@
 #if IS_ENABLED(CONFIG_DRM)
 #include "focaltech_config.h"
 #if FTS_DISP_NOTIFIER
-#include "../../../gpu/drm/mediatek/mediatek_v2/mi_disp/mi_disp_notifier.h"
+#include <drm/mi_disp_notifier.h>
 #endif
 #endif
 #include "focaltech_core.h"
