@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+#include "mt6893.dts"
+
+/* The panel must be able to power-cycle its VDDI supply. */
+&mt6359p_vm18_reg {
+	/delete-property/ regulator-always-on;
+};

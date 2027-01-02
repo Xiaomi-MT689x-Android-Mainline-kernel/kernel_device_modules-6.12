@@ -51,6 +51,7 @@ dtb-$(CONFIG_ARCH_MEDIATEK) += mt8516-pumpkin.dtb
 
 # Xiaomi MT6893 base and LK board overlays.
 dtb-$(CONFIG_ARCH_MEDIATEK) += mt6893.dtb
+dtb-$(CONFIG_ARCH_MEDIATEK) += mt6893-ares.dtb
 dtb-$(CONFIG_ARCH_MEDIATEK) += ares.dtbo
 dtb-$(CONFIG_ARCH_MEDIATEK) += agate.dtbo
 DTC_FLAGS_mt6893 := -@
