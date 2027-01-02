@@ -63,7 +63,7 @@ CUSTOM_KERNEL_FLAGS := $(addprefix -D, $(shell echo $(CUSTOM_KERNEL_KNOWN_DRV) |
 subdir-ccflags-y += $(CUSTOM_KERNEL_FLAGS)
 
 ifneq ($(unknown_drv),)
-$(info unknown_drv: $(unknown_drv))
+$(error Missing CONFIG_CUSTOM_KERNEL_IMGSENSOR drivers: $(unknown_drv))
 endif
 
 ifneq ($(common_drv),)
