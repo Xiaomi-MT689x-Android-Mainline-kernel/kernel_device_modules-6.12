@@ -61,6 +61,7 @@ $(foreach drv,$(subst $\",,$(CONFIG_CUSTOM_KERNEL_IMGSENSOR)),$(eval $(call FILT
 CUSTOM_KERNEL_KNOWN_DRV := $(filter-out $(unknown_drv),$(subst $\",,$(CONFIG_CUSTOM_KERNEL_IMGSENSOR)))
 CUSTOM_KERNEL_FLAGS := $(addprefix -D, $(shell echo $(CUSTOM_KERNEL_KNOWN_DRV) | tr a-z A-Z))
 subdir-ccflags-y += $(CUSTOM_KERNEL_FLAGS)
+subdir-ccflags-$(CONFIG_MTK_IMGSENSOR_XIAOMI_ARES) += -D_XIAOMI_ARES_
 
 ifneq ($(unknown_drv),)
 $(error Missing CONFIG_CUSTOM_KERNEL_IMGSENSOR drivers: $(unknown_drv))

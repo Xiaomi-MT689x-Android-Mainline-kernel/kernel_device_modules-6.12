@@ -46,6 +46,15 @@ config MTK_IMGSENSOR
 	  To compile this driver as a module, choose M here: the
 	  module will be called imgsensor_isp6s.
 
+config MTK_IMGSENSOR_XIAOMI_ARES
+	bool "Xiaomi ares image sensor board settings"
+	depends on MTK_IMGSENSOR
+	help
+	  Select the sensor orientation, Bayer order and electrical settings
+	  used by the Xiaomi Redmi K40 Gaming (ares). These sensors are also
+	  used on other products with different board settings.
+	  If unsure, say N.
+
 config MTK_IMGSENSOR_ISP6S_MON
 	tristate "MediaTek image sensor support"
 	help
