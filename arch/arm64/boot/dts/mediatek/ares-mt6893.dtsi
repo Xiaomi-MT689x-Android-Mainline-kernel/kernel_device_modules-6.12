@@ -234,10 +234,6 @@ this file is only for attribution of ares
 	interrupts = <23 IRQ_TYPE_LEVEL_HIGH 2 0>;
 };
 
-&tboard_thermistor6 {
-	thermal_rename = "xx_therm";
-};
-
 &lk_charger {
 	max_charger_voltage = <14500000>;
 
@@ -854,6 +850,7 @@ this file is only for attribution of ares
 		compatible = "mediatek,mtboard-thermistor6";
 		io-channels = <&auxadc 3>;
 		io-channel-names = "thermistor-ch3";
+		thermal_rename = "xx_therm";
 	};
 };
 
