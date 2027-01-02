@@ -9015,5 +9015,9 @@ module_exit(DIP_Exit);
 MODULE_DESCRIPTION("Camera DIP driver");
 MODULE_AUTHOR("MM3/SW5");
 MODULE_IMPORT_NS(DMA_BUF);
+#if IS_ENABLED(CONFIG_MTK_MDP_MT6893)
+/* The platform driver initializes callbacks exported by cmdq_helper_inf. */
+MODULE_SOFTDEP("pre: mdp_drv_mt6893");
+#endif
 
 MODULE_LICENSE("GPL");
