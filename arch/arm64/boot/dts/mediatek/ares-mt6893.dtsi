@@ -3,6 +3,29 @@ this file is only for attribution of ares
 */
 #include "xiaomi-mt6893-common.dtsi"
 #include "cust_mt6893_camera.dtsi"
+#include <dt-bindings/memory/mt6893-larb-port.h>
+
+/*
+ * The legacy camera HAL maps raw input and CCU buffers through ION.
+ * Keep a mapping device for each of their separate IOMMU domains.
+ */
+&{/soc} {
+	ion-legacy-l13 {
+		compatible = "mediatek,ion-legacy-iommu";
+		dma-ranges = <0x2 0x0 0x2 0x0 0x1 0x0>;
+		iommus = <&iommu1 M4U_PORT_L13_CAM_MRAWI_MDP>;
+	};
+
+	ion-legacy-l22 {
+		compatible = "mediatek,ion-legacy-iommu";
+		iommus = <&iommu0 M4U_PORT_L22_CCU_DISP>;
+	};
+
+	ion-legacy-l23 {
+		compatible = "mediatek,ion-legacy-iommu";
+		iommus = <&iommu1 M4U_PORT_L23_CCU_MDP>;
+	};
+};
 
 &odm {
 	thermal_message: thermal-message {
